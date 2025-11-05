@@ -1,0 +1,1939 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pro Tally Counter - Advanced Analytics</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3a0ca3;
+            --success: #4cc9f0;
+            --danger: #f72585;
+            --warning: #f8961e;
+            --info: #7209b7;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gray: #6c757d;
+            --bg-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --card-bg: rgba(255, 255, 255, 0.1);
+            --card-border: rgba(255, 255, 255, 0.1);
+        }
+        
+        .theme-dark {
+            --primary: #4895ef;
+            --secondary: #560bad;
+            --success: #4cc9f0;
+            --danger: #f72585;
+            --warning: #f8961e;
+            --info: #7209b7;
+            --light: #121212;
+            --dark: #f8f9fa;
+            --gray: #adb5bd;
+            --bg-gradient: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            --card-bg: rgba(255, 255, 255, 0.05);
+            --card-border: rgba(255, 255, 255, 0.1);
+        }
+        
+        .theme-indian {
+            --primary: #FF9933;
+            --secondary: #FF6633;
+            --success: #138808;
+            --danger: #FF3333;
+            --warning: #FFCC00;
+            --info: #0066CC;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gray: #6c757d;
+            --bg-gradient: linear-gradient(135deg, #FF9933 0%, #138808 100%);
+            --card-bg: rgba(255, 255, 255, 0.15);
+            --card-border: rgba(255, 255, 255, 0.2);
+        }
+        
+        .theme-modern {
+            --primary: #6a11cb;
+            --secondary: #2575fc;
+            --success: #00b09b;
+            --danger: #ff416c;
+            --warning: #ff9a00;
+            --info: #4e54c8;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gray: #6c757d;
+            --bg-gradient: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            --card-bg: rgba(255, 255, 255, 0.12);
+            --card-border: rgba(255, 255, 255, 0.15);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: var(--bg-gradient);
+            color: var(--light);
+            min-height: 100vh;
+            padding: 20px;
+            transition: all 0.3s ease;
+        }
+        
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            padding: 20px 0;
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .theme-selector {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .theme-btn {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .theme-btn.active {
+            background: var(--primary);
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        
+        @media (max-width: 1200px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--card-border);
+        }
+        
+        .card h2 {
+            margin-bottom: 20px;
+            font-size: 1.8rem;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.3);
+            padding-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .card-header-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .icon-btn {
+            background: none;
+            border: none;
+            color: var(--light);
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+        
+        .icon-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .counter-display {
+            text-align: center;
+            margin: 25px 0;
+        }
+        
+        .counter-value {
+            font-size: 4rem;
+            font-weight: bold;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.3);
+            margin: 10px 0;
+            transition: all 0.3s;
+            font-family: 'Arial', sans-serif;
+            letter-spacing: 1px;
+        }
+        
+        .counter-value.animate {
+            transform: scale(1.1);
+            color: var(--success);
+        }
+        
+        .counter-controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 25px 0;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: var(--secondary);
+            transform: translateY(-3px);
+        }
+        
+        .btn-success {
+            background: var(--success);
+            color: var(--dark);
+        }
+        
+        .btn-success:hover {
+            background: #2bb8e0;
+            transform: translateY(-3px);
+        }
+        
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #e11570;
+            transform: translateY(-3px);
+        }
+        
+        .btn-warning {
+            background: var(--warning);
+            color: white;
+        }
+        
+        .btn-warning:hover {
+            background: #e0861b;
+            transform: translateY(-3px);
+        }
+        
+        .btn-info {
+            background: var(--info);
+            color: white;
+        }
+        
+        .btn-info:hover {
+            background: #5a08a0;
+            transform: translateY(-3px);
+        }
+        
+        .counter-history {
+            margin-top: 20px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 15px;
+            background: rgba(255, 255, 255, 0.1);
+            margin-bottom: 8px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+        
+        .history-time {
+            opacity: 0.7;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .stat-card {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.15);
+        }
+        
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin: 10px 0;
+            font-family: 'Arial', sans-serif;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+        
+        .counter-list {
+            margin-top: 20px;
+        }
+        
+        .counter-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            margin-bottom: 10px;
+            border-radius: 10px;
+            transition: all 0.3s;
+        }
+        
+        .counter-item:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+        
+        .counter-item.active {
+            border-left: 5px solid var(--success);
+        }
+        
+        .counter-name {
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+        
+        .counter-item-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            font-family: 'Arial', sans-serif;
+        }
+        
+        .counter-item-controls {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 0.9rem;
+        }
+        
+        .progress-container {
+            margin-top: 20px;
+        }
+        
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+        
+        .progress-bar {
+            height: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: var(--success);
+            border-radius: 10px;
+            transition: width 0.5s;
+        }
+        
+        .goal-input {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .goal-input input {
+            flex: 1;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.9);
+            color: var(--dark);
+        }
+        
+        .goal-input button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            background: var(--primary);
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .settings-panel {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+        
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(255, 255, 255, 0.2);
+            transition: .4s;
+            border-radius: 24px;
+        }
+        
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .slider {
+            background-color: var(--success);
+        }
+        
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 30px;
+            opacity: 0.7;
+        }
+        
+        .click-instructions {
+            margin-top: 20px;
+            font-size: 0.9rem;
+            opacity: 0.8;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+        }
+        
+        .click-instructions h3 {
+            margin-bottom: 10px;
+        }
+        
+        .instruction-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+            justify-content: center;
+        }
+        
+        .instruction-icon {
+            width: 30px;
+            height: 30px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+        }
+        
+        .tab.active {
+            border-bottom: 3px solid var(--primary);
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .chart-container {
+            height: 200px;
+            margin-top: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+        }
+        
+        .export-options {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background: var(--light);
+            color: var(--dark);
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        .modal h3 {
+            margin-bottom: 15px;
+            color: var(--primary);
+        }
+        
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .counter-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .detail-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+        }
+        
+        .detail-label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            margin-bottom: 5px;
+        }
+        
+        .detail-value {
+            font-size: 1.2rem;
+            font-weight: bold;
+            font-family: 'Arial', sans-serif;
+        }
+        
+        .session-timer {
+            text-align: center;
+            margin: 15px 0;
+            font-size: 1.2rem;
+        }
+        
+        .timer-value {
+            font-weight: bold;
+            color: var(--success);
+        }
+        
+        .number-format-info {
+            text-align: center;
+            margin-top: 10px;
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+        
+        .counter-type-selector {
+            display: flex;
+            gap: 10px;
+            margin: 15px 0;
+            justify-content: center;
+        }
+        
+        .type-btn {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .type-btn.active {
+            background: var(--primary);
+        }
+        
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .analytics-card {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+        }
+        
+        .analytics-card h4 {
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+        
+        .quick-actions {
+            display: flex;
+            gap: 10px;
+            margin: 15px 0;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .quick-action-btn {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 20px;
+            background: var(--info);
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .quick-action-btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .counter-presets {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .preset-btn {
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .preset-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .insights-panel {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+        
+        .insight-item {
+            margin-bottom: 10px;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+        }
+        
+        .counter-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            margin-left: 5px;
+        }
+        
+        .badge-primary {
+            background: var(--primary);
+        }
+        
+        .badge-success {
+            background: var(--success);
+        }
+        
+        .badge-warning {
+            background: var(--warning);
+        }
+    </style>
+</head>
+<body class="theme-default">
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-chart-line"></i> Pro Tally Counter</h1>
+            <p class="subtitle">Advanced counting with analytics, insights, and multiple counter types</p>
+            
+            <div class="theme-selector">
+                <button class="theme-btn active" data-theme="default">Default</button>
+                <button class="theme-btn" data-theme="dark">Dark</button>
+                <button class="theme-btn" data-theme="indian">Indian</button>
+                <button class="theme-btn" data-theme="modern">Modern</button>
+            </div>
+        </header>
+        
+        <div class="dashboard">
+            <div class="card">
+                <h2>
+                    Active Counter
+                    <span id="currentCounterName">Daily Steps</span>
+                    <div class="card-header-actions">
+                        <button class="icon-btn" id="editCounterBtn" title="Edit Counter">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="icon-btn" id="counterDetailsBtn" title="Counter Details">
+                            <i class="fas fa-info-circle"></i>
+                        </button>
+                        <button class="icon-btn" id="duplicateCounterBtn" title="Duplicate Counter">
+                            <i class="fas fa-copy"></i>
+                        </button>
+                    </div>
+                </h2>
+                
+                <div class="counter-type-selector">
+                    <button class="type-btn active" data-type="incremental">Incremental</button>
+                    <button class="type-btn" data-type="decremental">Decremental</button>
+                    <button class="type-btn" data-type="stopwatch">Stopwatch</button>
+                    <button class="type-btn" data-type="timer">Timer</button>
+                </div>
+                
+                <div class="counter-display">
+                    <div class="counter-value" id="counterValue">0</div>
+                    <div id="counterGoal">Goal: 10,000</div>
+                    <div class="number-format-info">Numbers displayed in Indian format (lakh/crore)</div>
+                </div>
+                
+                <div class="counter-controls">
+                    <button class="btn btn-primary" id="incrementBtn">
+                        <i class="fas fa-plus"></i> <span>+1</span>
+                    </button>
+                    <button class="btn btn-success" id="increment5Btn">
+                        <i class="fas fa-plus"></i> <span>+5</span>
+                    </button>
+                    <button class="btn btn-info" id="increment10Btn">
+                        <i class="fas fa-plus"></i> <span>+10</span>
+                    </button>
+                    <button class="btn btn-warning" id="decrementBtn">
+                        <i class="fas fa-minus"></i> <span>-1</span>
+                    </button>
+                    <button class="btn btn-danger" id="resetBtn">
+                        <i class="fas fa-redo"></i> <span>Reset</span>
+                    </button>
+                </div>
+                
+                <div class="quick-actions">
+                    <button class="quick-action-btn" id="quickSaveBtn">
+                        <i class="fas fa-bookmark"></i> Quick Save
+                    </button>
+                    <button class="quick-action-btn" id="addNoteBtn">
+                        <i class="fas fa-sticky-note"></i> Add Note
+                    </button>
+                    <button class="quick-action-btn" id="setReminderBtn">
+                        <i class="fas fa-bell"></i> Set Reminder
+                    </button>
+                </div>
+                
+                <div class="session-timer">
+                    <div>Session Time: <span class="timer-value" id="sessionTimer">00:00:00</span></div>
+                </div>
+                
+                <div class="progress-container">
+                    <div class="progress-label">
+                        <span>Progress</span>
+                        <span id="progressText">0%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                    </div>
+                </div>
+                
+                <div class="goal-input">
+                    <input type="number" id="goalInput" placeholder="Set a new goal">
+                    <button id="setGoalBtn">Update Goal</button>
+                </div>
+                
+                <div class="tabs">
+                    <div class="tab active" data-tab="stats">Statistics</div>
+                    <div class="tab" data-tab="details">Details</div>
+                    <div class="tab" data-tab="insights">Insights</div>
+                </div>
+                
+                <div class="tab-content active" id="stats-tab">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-label">Today's Count</div>
+                            <div class="stat-value" id="todayCount">0</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Session Total</div>
+                            <div class="stat-value" id="sessionTotal">0</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Average / Day</div>
+                            <div class="stat-value" id="averagePerDay">0</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Highest Count</div>
+                            <div class="stat-value" id="highestCount">0</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="tab-content" id="details-tab">
+                    <div class="counter-details">
+                        <div class="detail-item">
+                            <div class="detail-label">Created On</div>
+                            <div class="detail-value" id="createdDate">-</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Last Modified</div>
+                            <div class="detail-value" id="modifiedDate">-</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Total Increments</div>
+                            <div class="detail-value" id="totalIncrements">0</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Total Decrements</div>
+                            <div class="detail-value" id="totalDecrements">0</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="tab-content" id="insights-tab">
+                    <div class="insights-panel">
+                        <div class="insight-item">
+                            <i class="fas fa-lightbulb"></i> You're <strong>25%</strong> towards your daily goal
+                        </div>
+                        <div class="insight-item">
+                            <i class="fas fa-trophy"></i> Your best day was <strong>15,243</strong> on March 12
+                        </div>
+                        <div class="insight-item">
+                            <i class="fas fa-chart-line"></i> You've increased your average by <strong>12%</strong> this week
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2>
+                    Counters & Analytics
+                    <div class="card-header-actions">
+                        <button class="icon-btn" id="exportDataBtn" title="Export Data">
+                            <i class="fas fa-download"></i>
+                        </button>
+                        <button class="icon-btn" id="importDataBtn" title="Import Data">
+                            <i class="fas fa-upload"></i>
+                        </button>
+                        <button class="icon-btn" id="analyticsBtn" title="Advanced Analytics">
+                            <i class="fas fa-chart-bar"></i>
+                        </button>
+                    </div>
+                </h2>
+                
+                <div class="counter-presets">
+                    <button class="preset-btn" data-preset="steps">
+                        <i class="fas fa-walking"></i> Steps
+                    </button>
+                    <button class="preset-btn" data-preset="water">
+                        <i class="fas fa-tint"></i> Water
+                    </button>
+                    <button class="preset-btn" data-preset="pomodoro">
+                        <i class="fas fa-clock"></i> Pomodoro
+                    </button>
+                    <button class="preset-btn" data-preset="expenses">
+                        <i class="fas fa-money-bill"></i> Expenses
+                    </button>
+                    <button class="preset-btn" data-preset="habits">
+                        <i class="fas fa-check-circle"></i> Habits
+                    </button>
+                    <button class="preset-btn" data-preset="custom">
+                        <i class="fas fa-plus"></i> Custom
+                    </button>
+                </div>
+                
+                <div class="counter-list" id="counterList">
+                    <!-- Counter items will be generated here -->
+                </div>
+                
+                <div class="tabs">
+                    <div class="tab active" data-tab="history">Recent Activity</div>
+                    <div class="tab" data-tab="chart">Activity Chart</div>
+                    <div class="tab" data-tab="analytics">Analytics</div>
+                </div>
+                
+                <div class="tab-content active" id="history-tab">
+                    <div class="counter-history">
+                        <div id="historyList">
+                            <!-- History items will be generated here -->
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="tab-content" id="chart-tab">
+                    <div class="chart-container">
+                        <canvas id="activityChart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="tab-content" id="analytics-tab">
+                    <div class="analytics-grid">
+                        <div class="analytics-card">
+                            <h4>Weekly Progress</h4>
+                            <canvas id="weeklyChart" height="120"></canvas>
+                        </div>
+                        <div class="analytics-card">
+                            <h4>Counter Distribution</h4>
+                            <canvas id="distributionChart" height="120"></canvas>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="settings-panel">
+                    <h3>Settings & Preferences</h3>
+                    <div class="setting-item">
+                        <span><i class="fas fa-volume-up"></i> Sound Effects</span>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="soundToggle" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="setting-item">
+                        <span><i class="fas fa-vibrate"></i> Haptic Feedback</span>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="vibrationToggle">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="setting-item">
+                        <span><i class="fas fa-save"></i> Auto-save</span>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="autosaveToggle" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="setting-item">
+                        <span><i class="fas fa-chart-line"></i> Advanced Analytics</span>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="analyticsToggle" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="setting-item">
+                        <span><i class="fas fa-bell"></i> Daily Reminders</span>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="remindersToggle">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Pro Tally Counter &copy; 2023 | Advanced counting with Indian number formatting</p>
+        </footer>
+    </div>
+
+    <!-- Edit Counter Modal -->
+    <div class="modal" id="editCounterModal">
+        <div class="modal-content">
+            <h3><i class="fas fa-edit"></i> Edit Counter</h3>
+            <div class="goal-input">
+                <input type="text" id="editCounterName" placeholder="Counter Name">
+            </div>
+            <div class="goal-input">
+                <input type="color" id="editCounterColor" value="#4361ee">
+            </div>
+            <div class="goal-input">
+                <select id="editCounterCategory">
+                    <option value="health">Health & Fitness</option>
+                    <option value="work">Work & Productivity</option>
+                    <option value="finance">Finance</option>
+                    <option value="habits">Habits</option>
+                    <option value="other">Other</option>
+                </select>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-danger" id="cancelEditBtn">Cancel</button>
+                <button class="btn btn-primary" id="saveEditBtn">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Export Data Modal -->
+    <div class="modal" id="exportModal">
+        <div class="modal-content">
+            <h3><i class="fas fa-download"></i> Export Data</h3>
+            <p>Choose export format:</p>
+            <div class="export-options">
+                <button class="btn btn-primary" id="exportJSONBtn">JSON</button>
+                <button class="btn btn-success" id="exportCSVBtn">CSV</button>
+                <button class="btn btn-info" id="exportTXTBtn">Text</button>
+                <button class="btn btn-warning" id="exportPDFBtn">PDF Report</button>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-danger" id="closeExportBtn">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Indian Number Formatting Function
+        function formatIndianNumber(num) {
+            if (isNaN(num)) return "0";
+            
+            const isNegative = num < 0;
+            num = Math.abs(num);
+            
+            let [integerPart, decimalPart] = num.toString().split('.');
+            
+            let lastThree = integerPart.substring(integerPart.length - 3);
+            let otherNumbers = integerPart.substring(0, integerPart.length - 3);
+            
+            if (otherNumbers !== '') {
+                lastThree = ',' + lastThree;
+            }
+            
+            let result = otherNumbers.replace(/\B(?=(\d{2})+(?!\d))/g, ",") + lastThree;
+            
+            if (decimalPart) {
+                result += '.' + decimalPart;
+            }
+            
+            if (isNegative) {
+                result = '-' + result;
+            }
+            
+            return result || "0";
+        }
+
+        // Initialize Charts
+        function initializeCharts() {
+            // Activity Chart
+            const activityCtx = document.getElementById('activityChart').getContext('2d');
+            window.activityChart = new Chart(activityCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                    datasets: [{
+                        label: 'Daily Count',
+                        data: [1200, 1900, 1500, 2200, 1800, 2500, 2100],
+                        borderColor: '#4cc9f0',
+                        backgroundColor: 'rgba(76, 201, 240, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: 'rgba(255, 255, 255, 0.7)'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: 'rgba(255, 255, 255, 0.7)'
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Weekly Progress Chart
+            const weeklyCtx = document.getElementById('weeklyChart').getContext('2d');
+            window.weeklyChart = new Chart(weeklyCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
+                    datasets: [{
+                        label: 'Weekly Total',
+                        data: [12500, 14200, 13800, 15600],
+                        backgroundColor: '#4361ee'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: 'rgba(255, 255, 255, 0.7)'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: 'rgba(255, 255, 255, 0.7)'
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Distribution Chart
+            const distributionCtx = document.getElementById('distributionChart').getContext('2d');
+            window.distributionChart = new Chart(distributionCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Steps', 'Water', 'Pomodoro', 'Expenses'],
+                    datasets: [{
+                        data: [40, 25, 20, 15],
+                        backgroundColor: [
+                            '#4361ee',
+                            '#4cc9f0',
+                            '#f8961e',
+                            '#f72585'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                color: 'rgba(255, 255, 255, 0.7)'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // DOM Elements
+        const counterValue = document.getElementById('counterValue');
+        const incrementBtn = document.getElementById('incrementBtn');
+        const increment5Btn = document.getElementById('increment5Btn');
+        const increment10Btn = document.getElementById('increment10Btn');
+        const decrementBtn = document.getElementById('decrementBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const goalInput = document.getElementById('goalInput');
+        const setGoalBtn = document.getElementById('setGoalBtn');
+        const progressFill = document.getElementById('progressFill');
+        const progressText = document.getElementById('progressText');
+        const counterGoal = document.getElementById('counterGoal');
+        const todayCount = document.getElementById('todayCount');
+        const sessionTotal = document.getElementById('sessionTotal');
+        const averagePerDay = document.getElementById('averagePerDay');
+        const highestCount = document.getElementById('highestCount');
+        const counterList = document.getElementById('counterList');
+        const historyList = document.getElementById('historyList');
+        const currentCounterName = document.getElementById('currentCounterName');
+        const soundToggle = document.getElementById('soundToggle');
+        const vibrationToggle = document.getElementById('vibrationToggle');
+        const autosaveToggle = document.getElementById('autosaveToggle');
+        const analyticsToggle = document.getElementById('analyticsToggle');
+        const remindersToggle = document.getElementById('remindersToggle');
+        const sessionTimer = document.getElementById('sessionTimer');
+        const createdDate = document.getElementById('createdDate');
+        const modifiedDate = document.getElementById('modifiedDate');
+        const totalIncrements = document.getElementById('totalIncrements');
+        const totalDecrements = document.getElementById('totalDecrements');
+        const themeButtons = document.querySelectorAll('.theme-btn');
+        const typeButtons = document.querySelectorAll('.type-btn');
+        const tabs = document.querySelectorAll('.tab');
+        const tabContents = document.querySelectorAll('.tab-content');
+        const presetButtons = document.querySelectorAll('.preset-btn');
+        const quickSaveBtn = document.getElementById('quickSaveBtn');
+        const addNoteBtn = document.getElementById('addNoteBtn');
+        const setReminderBtn = document.getElementById('setReminderBtn');
+        const duplicateCounterBtn = document.getElementById('duplicateCounterBtn');
+
+        // Application State
+        let state = {
+            counters: [
+                { 
+                    id: 1, 
+                    name: "Daily Steps", 
+                    value: 0, 
+                    goal: 10000, 
+                    color: "#4361ee",
+                    type: "incremental",
+                    category: "health",
+                    created: new Date().toISOString(),
+                    modified: new Date().toISOString(),
+                    totalIncrements: 0,
+                    totalDecrements: 0,
+                    notes: []
+                },
+                { 
+                    id: 2, 
+                    name: "Water Intake", 
+                    value: 0, 
+                    goal: 8, 
+                    color: "#4cc9f0",
+                    type: "incremental",
+                    category: "health",
+                    created: new Date().toISOString(),
+                    modified: new Date().toISOString(),
+                    totalIncrements: 0,
+                    totalDecrements: 0,
+                    notes: []
+                }
+            ],
+            currentCounterId: 1,
+            history: [],
+            settings: {
+                sound: true,
+                vibration: false,
+                autosave: true,
+                analytics: true,
+                reminders: false
+            },
+            stats: {
+                todayCount: 0,
+                sessionTotal: 0,
+                averagePerDay: 0,
+                highestCount: 0,
+                totalDays: 1
+            },
+            sessionStartTime: new Date(),
+            quickSaves: []
+        };
+
+        // Initialize the application
+        function init() {
+            loadState();
+            initializeCharts();
+            renderCounters();
+            renderHistory();
+            updateStats();
+            updateProgress();
+            updateDisplay();
+            startSessionTimer();
+            
+            // Set up event listeners
+            incrementBtn.addEventListener('click', () => increment(1));
+            increment5Btn.addEventListener('click', () => increment(5));
+            increment10Btn.addEventListener('click', () => increment(10));
+            decrementBtn.addEventListener('click', decrement);
+            resetBtn.addEventListener('click', resetCounter);
+            setGoalBtn.addEventListener('click', setGoal);
+            
+            // Settings toggles
+            soundToggle.addEventListener('change', updateSettings);
+            vibrationToggle.addEventListener('change', updateSettings);
+            autosaveToggle.addEventListener('change', updateSettings);
+            analyticsToggle.addEventListener('change', updateSettings);
+            remindersToggle.addEventListener('change', updateSettings);
+            
+            // Theme buttons
+            themeButtons.forEach(btn => {
+                btn.addEventListener('click', changeTheme);
+            });
+            
+            // Type buttons
+            typeButtons.forEach(btn => {
+                btn.addEventListener('click', changeCounterType);
+            });
+            
+            // Tabs
+            tabs.forEach(tab => {
+                tab.addEventListener('click', switchTab);
+            });
+            
+            // Preset buttons
+            presetButtons.forEach(btn => {
+                btn.addEventListener('click', createPresetCounter);
+            });
+            
+            // Quick actions
+            quickSaveBtn.addEventListener('click', quickSave);
+            addNoteBtn.addEventListener('click', addNote);
+            setReminderBtn.addEventListener('click', setReminder);
+            duplicateCounterBtn.addEventListener('click', duplicateCounter);
+            
+            // Update today's date for tracking
+            updateToday();
+        }
+
+        // Get current counter
+        function getCurrentCounter() {
+            return state.counters.find(c => c.id === state.currentCounterId);
+        }
+
+        // Increment counter
+        function increment(amount = 1) {
+            const counter = getCurrentCounter();
+            counter.value += amount;
+            state.stats.todayCount += amount;
+            state.stats.sessionTotal += amount;
+            counter.totalIncrements += amount;
+            counter.modified = new Date().toISOString();
+            
+            if (counter.value > state.stats.highestCount) {
+                state.stats.highestCount = counter.value;
+            }
+            
+            addHistory(`+${formatIndianNumber(amount)}`, counter.name);
+            updateDisplay();
+            updateStats();
+            updateProgress();
+            animateCounter();
+            playSound('click');
+            
+            if (state.settings.autosave) {
+                saveState();
+            }
+        }
+
+        // Decrement counter
+        function decrement() {
+            const counter = getCurrentCounter();
+            if (counter.value > 0) {
+                counter.value -= 1;
+                state.stats.todayCount -= 1;
+                state.stats.sessionTotal -= 1;
+                counter.totalDecrements += 1;
+                counter.modified = new Date().toISOString();
+                
+                addHistory(`-1`, counter.name);
+                updateDisplay();
+                updateStats();
+                updateProgress();
+                playSound('click');
+                
+                if (state.settings.autosave) {
+                    saveState();
+                }
+            }
+        }
+
+        // Reset counter
+        function resetCounter() {
+            const counter = getCurrentCounter();
+            const oldValue = counter.value;
+            counter.value = 0;
+            counter.modified = new Date().toISOString();
+            
+            addHistory(`Reset from ${formatIndianNumber(oldValue)} to 0`, counter.name);
+            updateDisplay();
+            updateProgress();
+            playSound('reset');
+            
+            if (state.settings.autosave) {
+                saveState();
+            }
+        }
+
+        // Set goal for current counter
+        function setGoal() {
+            const goal = parseInt(goalInput.value);
+            if (!isNaN(goal) && goal > 0) {
+                const counter = getCurrentCounter();
+                counter.goal = goal;
+                counterGoal.textContent = `Goal: ${formatIndianNumber(goal)}`;
+                goalInput.value = '';
+                updateProgress();
+                
+                addHistory(`Goal set to ${formatIndianNumber(goal)}`, counter.name);
+                
+                if (state.settings.autosave) {
+                    saveState();
+                }
+            }
+        }
+
+        // Update progress bar
+        function updateProgress() {
+            const counter = getCurrentCounter();
+            if (counter.goal && counter.goal > 0) {
+                const progress = Math.min((counter.value / counter.goal) * 100, 100);
+                progressFill.style.width = `${progress}%`;
+                progressText.textContent = `${Math.round(progress)}%`;
+            } else {
+                progressFill.style.width = '0%';
+                progressText.textContent = '0%';
+                counterGoal.textContent = 'No goal set';
+            }
+        }
+
+        // Update statistics display with Indian formatting
+        function updateStats() {
+            todayCount.textContent = formatIndianNumber(state.stats.todayCount);
+            sessionTotal.textContent = formatIndianNumber(state.stats.sessionTotal);
+            
+            // Calculate average per day
+            const avg = state.stats.totalDays > 0 ? 
+                Math.round(state.stats.sessionTotal / state.stats.totalDays) : 0;
+            averagePerDay.textContent = formatIndianNumber(avg);
+            
+            highestCount.textContent = formatIndianNumber(state.stats.highestCount);
+        }
+
+        // Update main display with Indian formatting
+        function updateDisplay() {
+            const counter = getCurrentCounter();
+            counterValue.textContent = formatIndianNumber(counter.value);
+            currentCounterName.textContent = counter.name;
+            
+            if (counter.goal) {
+                counterGoal.textContent = `Goal: ${formatIndianNumber(counter.goal)}`;
+            } else {
+                counterGoal.textContent = 'No goal set';
+            }
+            
+            // Update counter details
+            if (state.settings.analytics) {
+                createdDate.textContent = new Date(counter.created).toLocaleDateString();
+                modifiedDate.textContent = new Date(counter.modified).toLocaleDateString();
+                totalIncrements.textContent = formatIndianNumber(counter.totalIncrements);
+                totalDecrements.textContent = formatIndianNumber(counter.totalDecrements);
+            }
+        }
+
+        // Add history entry
+        function addHistory(action, counterName) {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            
+            state.history.unshift({
+                action,
+                counterName,
+                time: timeString,
+                timestamp: now.getTime()
+            });
+            
+            // Keep only last 10 history items
+            if (state.history.length > 10) {
+                state.history.pop();
+            }
+            
+            renderHistory();
+        }
+
+        // Render counters list with Indian formatting
+        function renderCounters() {
+            counterList.innerHTML = '';
+            
+            if (state.counters.length === 0) {
+                counterList.innerHTML = '<div class="empty-state">No counters yet. Create one to get started!</div>';
+                return;
+            }
+            
+            state.counters.forEach(counter => {
+                const counterItem = document.createElement('div');
+                counterItem.className = `counter-item ${counter.id === state.currentCounterId ? 'active' : ''}`;
+                counterItem.innerHTML = `
+                    <div>
+                        <div class="counter-name">${counter.name} <span class="counter-badge badge-${counter.category}">${counter.category}</span></div>
+                        <div>Goal: ${counter.goal ? formatIndianNumber(counter.goal) : 'Not set'}</div>
+                    </div>
+                    <div class="counter-item-value">${formatIndianNumber(counter.value)}</div>
+                    <div class="counter-item-controls">
+                        <button class="btn btn-primary btn-small increment-item">+1</button>
+                        <button class="btn btn-warning btn-small select-item">Select</button>
+                        <button class="btn btn-danger btn-small delete-item">Delete</button>
+                    </div>
+                `;
+                
+                // Add event listeners for counter item buttons
+                const incrementBtn = counterItem.querySelector('.increment-item');
+                const selectBtn = counterItem.querySelector('.select-item');
+                const deleteBtn = counterItem.querySelector('.delete-item');
+                
+                incrementBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    state.currentCounterId = counter.id;
+                    increment(1);
+                    renderCounters();
+                });
+                
+                selectBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    state.currentCounterId = counter.id;
+                    updateDisplay();
+                    renderCounters();
+                });
+                
+                deleteBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    if (state.counters.length > 1) {
+                        state.counters = state.counters.filter(c => c.id !== counter.id);
+                        if (state.currentCounterId === counter.id) {
+                            state.currentCounterId = state.counters[0].id;
+                        }
+                        renderCounters();
+                        updateDisplay();
+                        
+                        if (state.settings.autosave) {
+                            saveState();
+                        }
+                    } else {
+                        alert("You need at least one counter!");
+                    }
+                });
+                
+                counterList.appendChild(counterItem);
+            });
+            
+            // Add "Add Counter" button
+            const addCounterItem = document.createElement('div');
+            addCounterItem.className = 'counter-item';
+            addCounterItem.style.justifyContent = 'center';
+            addCounterItem.style.cursor = 'pointer';
+            addCounterItem.style.background = 'rgba(255, 255, 255, 0.05)';
+            addCounterItem.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <span>+</span>
+                    <span>Add New Counter</span>
+                </div>
+            `;
+            
+            addCounterItem.addEventListener('click', addNewCounter);
+            counterList.appendChild(addCounterItem);
+        }
+
+        // Add new counter
+        function addNewCounter() {
+            const name = prompt("Enter counter name:", `Counter ${state.counters.length + 1}`);
+            if (name) {
+                const newId = state.counters.length > 0 ? Math.max(...state.counters.map(c => c.id)) + 1 : 1;
+                const now = new Date().toISOString();
+                state.counters.push({
+                    id: newId,
+                    name,
+                    value: 0,
+                    goal: null,
+                    color: `hsl(${Math.random() * 360}, 70%, 60%)`,
+                    type: "incremental",
+                    category: "other",
+                    created: now,
+                    modified: now,
+                    totalIncrements: 0,
+                    totalDecrements: 0,
+                    notes: []
+                });
+                
+                renderCounters();
+                
+                if (state.settings.autosave) {
+                    saveState();
+                }
+            }
+        }
+
+        // Create preset counter
+        function createPresetCounter(e) {
+            const preset = e.target.dataset.preset;
+            const presets = {
+                steps: { name: "Daily Steps", goal: 10000, category: "health", color: "#4361ee" },
+                water: { name: "Water Glasses", goal: 8, category: "health", color: "#4cc9f0" },
+                pomodoro: { name: "Pomodoro Sessions", goal: 8, category: "work", color: "#f8961e" },
+                expenses: { name: "Daily Expenses", goal: null, category: "finance", color: "#f72585" },
+                habits: { name: "Habits Tracked", goal: 5, category: "habits", color: "#7209b7" },
+                custom: { name: "Custom Counter", goal: null, category: "other", color: "#6c757d" }
+            };
+            
+            const presetData = presets[preset];
+            if (presetData) {
+                const newId = state.counters.length > 0 ? Math.max(...state.counters.map(c => c.id)) + 1 : 1;
+                const now = new Date().toISOString();
+                state.counters.push({
+                    id: newId,
+                    name: presetData.name,
+                    value: 0,
+                    goal: presetData.goal,
+                    color: presetData.color,
+                    type: "incremental",
+                    category: presetData.category,
+                    created: now,
+                    modified: now,
+                    totalIncrements: 0,
+                    totalDecrements: 0,
+                    notes: []
+                });
+                
+                renderCounters();
+                
+                if (state.settings.autosave) {
+                    saveState();
+                }
+            }
+        }
+
+        // Render history list
+        function renderHistory() {
+            historyList.innerHTML = '';
+            
+            if (state.history.length === 0) {
+                historyList.innerHTML = '<div class="empty-state">No activity yet. Start counting!</div>';
+                return;
+            }
+            
+            state.history.forEach(item => {
+                const historyItem = document.createElement('div');
+                historyItem.className = 'history-item';
+                historyItem.innerHTML = `
+                    <div>${item.action}</div>
+                    <div class="history-time">${item.time}</div>
+                `;
+                historyList.appendChild(historyItem);
+            });
+        }
+
+        // Animate counter value
+        function animateCounter() {
+            counterValue.classList.add('animate');
+            setTimeout(() => {
+                counterValue.classList.remove('animate');
+            }, 300);
+        }
+
+        // Play sound effect
+        function playSound(type) {
+            if (!state.settings.sound) return;
+            
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                if (type === 'click') {
+                    oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
+                    gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+                } else if (type === 'reset') {
+                    oscillator.frequency.setValueAtTime(400, audioContext.currentTime);
+                    oscillator.frequency.exponentialRampToValueAtTime(100, audioContext.currentTime + 0.3);
+                    gainNode.gain.setValueAtTime(0.2, audioContext.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+                }
+                
+                oscillator.start();
+                oscillator.stop(audioContext.currentTime + 0.3);
+            } catch (e) {
+                console.log("Audio not supported");
+            }
+        }
+
+        // Start session timer
+        function startSessionTimer() {
+            setInterval(() => {
+                const now = new Date();
+                const diff = now - state.sessionStartTime;
+                const hours = Math.floor(diff / 3600000);
+                const minutes = Math.floor((diff % 3600000) / 60000);
+                const seconds = Math.floor((diff % 60000) / 1000);
+                
+                sessionTimer.textContent = 
+                    `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }, 1000);
+        }
+
+        // Change theme
+        function changeTheme(e) {
+            const theme = e.target.dataset.theme;
+            document.body.className = `theme-${theme}`;
+            
+            themeButtons.forEach(btn => {
+                btn.classList.remove('active');
+            });
+            e.target.classList.add('active');
+        }
+
+        // Change counter type
+        function changeCounterType(e) {
+            const type = e.target.dataset.type;
+            
+            typeButtons.forEach(btn => {
+                btn.classList.remove('active');
+            });
+            e.target.classList.add('active');
+            
+            // Update current counter type
+            const counter = getCurrentCounter();
+            if (counter) {
+                counter.type = type;
+                updateDisplay();
+                
+                if (state.settings.autosave) {
+                    saveState();
+                }
+            }
+        }
+
+        // Switch tabs
+        function switchTab(e) {
+            const tabName = e.target.dataset.tab;
+            
+            tabs.forEach(tab => {
+                tab.classList.remove('active');
+            });
+            e.target.classList.add('active');
+            
+            tabContents.forEach(content => {
+                content.classList.remove('active');
+            });
+            document.getElementById(`${tabName}-tab`).classList.add('active');
+        }
+
+        // Quick save current counter state
+        function quickSave() {
+            const counter = getCurrentCounter();
+            const save = {
+                id: Date.now(),
+                counterId: counter.id,
+                value: counter.value,
+                timestamp: new Date().toISOString(),
+                note: `Quick save at ${new Date().toLocaleTimeString()}`
+            };
+            
+            state.quickSaves.push(save);
+            addHistory(`Quick save: ${formatIndianNumber(counter.value)}`, counter.name);
+            
+            if (state.settings.autosave) {
+                saveState();
+            }
+            
+            alert(`Quick save created for ${counter.name} at ${formatIndianNumber(counter.value)}`);
+        }
+
+        // Add note to current counter
+        function addNote() {
+            const note = prompt("Add a note to the current counter:");
+            if (note) {
+                const counter = getCurrentCounter();
+                counter.notes.push({
+                    id: Date.now(),
+                    text: note,
+                    timestamp: new Date().toISOString()
+                });
+                
+                addHistory(`Note added: "${note}"`, counter.name);
+                
+                if (state.settings.autosave) {
+                    saveState();
+                }
+            }
+        }
+
+        // Set reminder
+        function setReminder() {
+            const time = prompt("Set reminder time (e.g., 15:30 for 3:30 PM):");
+            if (time) {
+                addHistory(`Reminder set for ${time}`, getCurrentCounter().name);
+                alert(`Reminder set for ${time}`);
+            }
+        }
+
+        // Duplicate current counter
+        function duplicateCounter() {
+            const counter = getCurrentCounter();
+            const newId = state.counters.length > 0 ? Math.max(...state.counters.map(c => c.id)) + 1 : 1;
+            const now = new Date().toISOString();
+            
+            state.counters.push({
+                ...counter,
+                id: newId,
+                name: `${counter.name} (Copy)`,
+                value: 0,
+                created: now,
+                modified: now,
+                totalIncrements: 0,
+                totalDecrements: 0,
+                notes: []
+            });
+            
+            renderCounters();
+            
+            if (state.settings.autosave) {
+                saveState();
+            }
+        }
+
+        // Update settings
+        function updateSettings() {
+            state.settings.sound = soundToggle.checked;
+            state.settings.vibration = vibrationToggle.checked;
+            state.settings.autosave = autosaveToggle.checked;
+            state.settings.analytics = analyticsToggle.checked;
+            state.settings.reminders = remindersToggle.checked;
+            
+            saveState();
+        }
+
+        // Update today's date for tracking
+        function updateToday() {
+            const today = new Date().toDateString();
+            const lastDate = localStorage.getItem('lastDate');
+            
+            if (lastDate !== today) {
+                // New day, reset today's count and update total days
+                state.stats.todayCount = 0;
+                if (lastDate) {
+                    state.stats.totalDays += 1;
+                }
+                localStorage.setItem('lastDate', today);
+                saveState();
+            }
+        }
+
+        // Save state to localStorage
+        function saveState() {
+            localStorage.setItem('tallyCounterState', JSON.stringify(state));
+        }
+
+        // Load state from localStorage
+        function loadState() {
+            const savedState = localStorage.getItem('tallyCounterState');
+            if (savedState) {
+                const parsedState = JSON.parse(savedState);
+                // Merge with default state to ensure all properties exist
+                state = {
+                    ...state,
+                    ...parsedState,
+                    settings: { ...state.settings, ...parsedState.settings },
+                    stats: { ...state.stats, ...parsedState.stats }
+                };
+                
+                // Update toggle states
+                soundToggle.checked = state.settings.sound;
+                vibrationToggle.checked = state.settings.vibration;
+                autosaveToggle.checked = state.settings.autosave;
+                analyticsToggle.checked = state.settings.analytics;
+                remindersToggle.checked = state.settings.reminders;
+            }
+            
+            // Initialize today's date if not set
+            if (!localStorage.getItem('lastDate')) {
+                localStorage.setItem('lastDate', new Date().toDateString());
+            }
+        }
+
+        // Initialize the app when the page loads
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
